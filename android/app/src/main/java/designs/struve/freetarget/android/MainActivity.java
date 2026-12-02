@@ -221,7 +221,8 @@ public final class MainActivity extends Activity {
             }
             Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("application/json");
+            // Providers may report transferred JSON files as a generic or text MIME type.
+            intent.setType("*/*");
             try {
                 syncPickerOpen = true;
                 startActivityForResult(intent, REQUEST_SYNC_IMPORT);

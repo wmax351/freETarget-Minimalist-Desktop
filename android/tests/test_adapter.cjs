@@ -1,4 +1,8 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert'),path=require('path');
+const assets=path.join(__dirname,'../app/src/main/assets');
+const css=fs.readFileSync(path.join(assets,'android.css'),'utf8');
+const hiddenSelectors=css.replace(/\/\*[\s\S]*?\*\//g,'').match(/[^{}]+(?=\{[^{}]*display\s*:\s*none\s*!important)/g)||[];
+assert(!hiddenSelectors.some(selectors=>selectors.includes('[data-settings-tab="backup"]')||selectors.includes('#settingsBackup')),'Android must not permanently hide the Backup tab or its content');
 const values=new Map([['ft-show-demo','true']]),storage={getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k),key:i=>[...values.keys()][i],get length(){return values.size}};
 let ready,observer,dark=false;const calls=[],footer={},host={};const document={documentElement:{dataset:{}},body:{classList:{contains:()=>dark}},addEventListener(n,f){if(n==='DOMContentLoaded')ready=f},querySelector:s=>s==='.footerVersion'?footer:null,getElementById:id=>id==='settingsHost'?host:null};
 const target={isTablet:()=>true,versionName:()=> '0.2.3-beta.1',setNavigationAppearance:(...v)=>calls.push(v),request:(method,url,payload)=>JSON.stringify({status:200,body:{method,url,payload:JSON.parse(payload)}})};

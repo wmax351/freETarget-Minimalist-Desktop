@@ -33,9 +33,11 @@ To connect to a target, follow the [Wi-Fi setup guide for all platforms](../docs
 
 ## Sync with a Windows PC
 
-Sync uses manual JSON file exchange; it is not cloud sync. Finish or discard the current session and disconnect the target. In **Settings → Backup → Sync With Windows PC**, export a file, transfer it to the PC, and use **Import & Merge Sync File** in the Windows app. Export again on Windows and import that file on Android to carry merged changes back.
+Sync uses manual JSON file exchange; it is not cloud sync. Finish or discard the current session and disconnect the target. In **Settings → Backup → Sync With Windows PC** (scroll the settings tabs horizontally to find Backup), export a file, transfer it to the PC, and use **Import & Merge Sync File** in the Windows app. Export again on Windows and import that file on Android to carry merged changes back.
 
 Profiles and saved sessions are merged. Conflicting profile edits and portable settings ask before applying; records missing from an imported file are kept, so deletions are not propagated. Connection details remain local to each device. Sync files are unencrypted JSON, limited to 32 MB; keep transfer files private and delete them when no longer needed.
+
+The Android file picker shows all file types because some file providers do not identify transferred JSON files correctly. Select the freETarget sync JSON file; unsupported files are rejected without changing local data.
 
 ## Mobile layout
 

@@ -2,8 +2,6 @@
 #openTargetSettings,
 #openTerminal,
 #diagCopy,
-.logoControls,
-[data-settings-tab="backup"],
-#settingsBackup {
+.logoControls {
     display: none !important;
 }

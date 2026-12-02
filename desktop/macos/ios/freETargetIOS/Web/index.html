@@ -990,9 +990,9 @@ function renderTarget(){
  if(isFiveLive()){fiveRenderTarget();return}
  const size=targetSeriesSize();
  if(!reviewingHistory&&runtime&&currentStage()?.kind==='sighting'){
-  const start=Math.floor(sightingShots.length/size)*size,page=sightingShots.slice(start,start+size);drawTarget($('targetSvg'),page,page.length-1,zoom);$('targetTitle').textContent=$('discipline').value==='pistol'?'10m Air Pistol':'10m Air Rifle';$('activeSeriesText').textContent='Sighting · Page '+(Math.floor(sightingShots.length/size)+1)+' · '+page.length+'/'+size+' shots · excluded from score';$('historySeriesControls').classList.add('hidden');$('previousPanel').classList.remove('hidden');$('zoomReset').textContent=Math.round(zoom*100)+'%';return;
+  const start=Math.floor(Math.max(0,sightingShots.length-1)/size)*size,page=sightingShots.slice(start,start+size);drawTarget($('targetSvg'),page,page.length-1,zoom);$('targetTitle').textContent=$('discipline').value==='pistol'?'10m Air Pistol':'10m Air Rifle';$('activeSeriesText').textContent='Sighting · Page '+(Math.floor(start/size)+1)+' · '+page.length+'/'+size+' shots · excluded from score';$('historySeriesControls').classList.add('hidden');$('previousPanel').classList.remove('hidden');$('zoomReset').textContent=Math.round(zoom*100)+'%';return;
  }
- const activeStart=reviewingHistory?historySeriesIndex*size:(scorecardFocusSeries!==null?scorecardFocusSeries*size:Math.floor(Math.max(0,shots.length-(ended?1:0))/size)*size);
+ const activeStart=reviewingHistory?historySeriesIndex*size:(scorecardFocusSeries!==null?scorecardFocusSeries*size:Math.floor(Math.max(0,shots.length-1)/size)*size);
  const displayShots=shots.slice(activeStart,activeStart+size);
  drawTarget($('targetSvg'),displayShots,selected<activeStart?-1:selected-activeStart,zoom);
  $('targetTitle').textContent=$('discipline').value==='pistol'?'10m Air Pistol':'10m Air Rifle';
@@ -2068,6 +2068,7 @@ function fiveNext(){
   if(!fiveCommitCurrent())return;
   if(!f.isSighting&&f.recordSeries>=activeRules.fiveSeriesCount){fiveFinish();return}
   if(f.isSighting){f.isSighting=false;f.recordSeries=1}else f.recordSeries++;
+  f.recordStart=shots.length;f.sightingStart=sightingShots.length;
   f.shortenedLoad=false;fiveSchedule(false);return;
  }
  if(f.phase==='prep'){if(!runtime.manualAdvances)runtime.manualAdvances=[];runtime.manualAdvances.push({stage:'Five-Shot Preparation',timeMs:sessionElapsed(),unFired:0});f.preparationSkipped=true;fiveSchedule(false);return}
@@ -2135,7 +2136,7 @@ function fiveRenderPanel(){
  }
 }
 function fiveRenderTarget(){
- const f=runtime.five,data=fiveCurrentShots();$('previousPanel').classList.remove('hidden');drawTarget($('targetSvg'),data,f.isSighting?data.length-1:selected-f.recordStart,zoom);$('targetTitle').textContent='10m Air Pistol';$('activeSeriesText').textContent=(f.isSighting?'Sighting': 'Record Series '+f.recordSeries+' / '+activeRules.fiveSeriesCount)+' · '+data.length+' / 5 Shots';$('historySeriesControls').classList.add('hidden');$('zoomReset').textContent=Math.round(zoom*100)+'%';
+ const f=runtime.five,current=fiveCurrentShots(),previous=!f.isSighting&&!current.length&&f.recordSeries>1&&f.recordStart>=5,start=previous?f.recordStart-5:f.recordStart,data=previous?shots.slice(start,f.recordStart):current;$('previousPanel').classList.remove('hidden');drawTarget($('targetSvg'),data,f.isSighting?data.length-1:selected-start,zoom);$('targetTitle').textContent='10m Air Pistol';$('activeSeriesText').textContent=(f.isSighting?'Sighting': 'Record Series '+(f.recordSeries-(previous?1:0))+' / '+activeRules.fiveSeriesCount)+' · '+data.length+' / 5 Shots';$('historySeriesControls').classList.add('hidden');$('zoomReset').textContent=Math.round(zoom*100)+'%';
 }
 function initFive179(){
  const count=Number(appStorage.getItem('ft-five-series')||8);$('fiveSeriesCount').value=[1,6,8].includes(count)?String(count):'8';$('fivePreparation').checked=appStorage.getItem('ft-five-prep')!=='false';$('fiveSighting').checked=appStorage.getItem('ft-five-sighting')!=='false';
@@ -2315,7 +2316,7 @@ function renderScorecard(){
  for(let i=0;i<sightingShots.length;i+=columns)body.append(addRow(i===0?'Sighters':'',sightingShots.slice(i,i+columns),-1,'scorecardSighters'));
  if(!sightingShots.length)body.append(addRow('Sighters',[],-1,'scorecardSighters'));
  const count=Math.max(1,Math.ceil(Math.max(shots.length,Number((activeRules||draftRules()).shots)||0)/size));
- const bounded=Math.min(100,count);for(let i=0;i<bounded;i++){const series=shots.slice(i*size,(i+1)*size);body.append(addRow('S'+(i+1),series,i,'scorecardSeries',scorecardFocusSeries===i||(scorecardFocusSeries===null&&i===Math.floor(Math.max(0,shots.length-(ended?1:0))/size))))}
+ const bounded=Math.min(100,count);for(let i=0;i<bounded;i++){const series=shots.slice(i*size,(i+1)*size);body.append(addRow('S'+(i+1),series,i,'scorecardSeries',scorecardFocusSeries===i||(scorecardFocusSeries===null&&i===Math.floor(Math.max(0,shots.length-1)/size))))}
  const totals=document.createElement('tr');totals.className='scorecardAll';const label=document.createElement('th');label.textContent='All '+(activeRules?.shots||shots.length||'Shots');totals.append(label);const blank=document.createElement('td');blank.colSpan=columns;blank.textContent=shots.length+' recorded';totals.append(blank);const total=document.createElement('td');total.className='scoreTotal';total.textContent=shots.length?scorecardFormat(shots.reduce((sum,s)=>sum+(Number(s.score)||0),0)):'–';totals.append(total);const xCell=document.createElement('td');xCell.textContent=shots.length?String(shots.filter(s=>s.xring).length):'–';totals.append(xCell);foot.append(totals);
  const valid=shots.filter(s=>!s.miss&&Number.isFinite(s.x)&&Number.isFinite(s.y));if(!valid.length){$('scorecardGroup').textContent='—';$('scorecardCentre').textContent='—';return}
  let group=0,sumX=0,sumY=0;for(let i=0;i<valid.length;i++){sumX+=valid[i].x;sumY+=valid[i].y;for(let j=i+1;j<valid.length;j++)group=Math.max(group,Math.hypot(valid[i].x-valid[j].x,valid[i].y-valid[j].y))}
